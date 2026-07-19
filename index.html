@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Caesar Cipher</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Space+Mono:wght@400;700&family=Tajawal:wght@400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        [dir="rtl"] * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #14171C;
+            color: #E5E1D8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lang-btn {
+            position: fixed;
+            top: 24px;
+            inset-inline-end: 24px;
+            background: transparent;
+            border: 2px solid #D4A24E;
+            color: #D4A24E;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .lang-btn:hover {
+            background: #D4A24E;
+            color: #14171C;
+        }
+
+        .card {
+            background: #1D2128;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 0 20px rgba(212, 162, 78, 0.25);
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        [dir="rtl"] h1 {
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+        }
+
+        h1 span {
+            color: #D4A24E;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #7A7F87;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #9A9FA6;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            background: #12151A;
+            border: 2px solid #2C313A;
+            border-radius: 10px;
+            color: #E5E1D8;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+            padding: 14px;
+            resize: vertical;
+            transition: border-color 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #D4A24E;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .shift-control {
+            flex: 1;
+        }
+
+        .shift-control label span {
+            color: #D4A24E;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #D4A24E;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: 2px solid #2C313A;
+            color: #7A7F87;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .mode-btn.active {
+            border-color: #D4A24E;
+            color: #D4A24E;
+            background: rgba(212, 162, 78, 0.1);
+        }
+
+        .alphabet-map {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: #565B63;
+            line-height: 1.8;
+            background: #12151A;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            word-spacing: 6px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .copy-btn {
+            display: block;
+            width: 100%;
+            background: #D4A24E;
+            color: #14171C;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            opacity: 0.9;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        .note {
+            font-size: 0.75rem;
+            color: #565B63;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <button class="lang-btn" id="langBtn">العربية</button>
+
+    <div class="card">
+        <h1 id="title">Caesar <span>Cipher</span></h1>
+        <p class="subtitle" id="subtitle">Classic letter-shifting encryption</p>
+
+        <label for="inputText" id="labelMessage">Message</label>
+        <textarea id="inputText" placeholder="Type your message..."></textarea>
+
+        <div class="controls">
+            <div class="shift-control">
+                <label for="shiftSlider" id="labelShift">Shift: <span id="shiftValue">3</span></label>
+                <input type="range" id="shiftSlider" min="1" max="27" value="3">
+            </div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" data-mode="encrypt" id="encryptBtn">Encrypt</button>
+                <button class="mode-btn" data-mode="decrypt" id="decryptBtn">Decrypt</button>
+            </div>
+        </div>
+
+        <div class="alphabet-map" id="alphabetMap"></div>
+
+        <label for="outputText" id="labelResult">Result</label>
+        <textarea id="outputText" readonly placeholder="Result will appear here..."></textarea>
+
+        <button class="copy-btn" id="copyBtn"><i class="fa-regular fa-copy"></i> <span id="copyBtnText">Copy Result</span></button>
+
+        <p class="note" id="noteText">Only shifts A–Z / a–z letters. Numbers, spaces, and punctuation stay unchanged.</p>
+    </div>
+
+    <script>
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const shiftSlider = document.getElementById('shiftSlider');
+        const shiftValue = document.getElementById('shiftValue');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const alphabetMap = document.getElementById('alphabetMap');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyBtnText = document.getElementById('copyBtnText');
+        const langBtn = document.getElementById('langBtn');
+
+        let currentMode = 'encrypt';
+        let currentLang = 'en';
+
+        // ===== قاموس الترجمة =====
+        const t = {
+            en: {
+                titlePlain: 'Caesar', titleSpan: 'Cipher',
+                subtitle: 'Classic letter-shifting encryption',
+                labelMessage: 'Message',
+                placeholderInput: 'Type your message...',
+                labelShift: 'Shift: ',
+                encrypt: 'Encrypt', decrypt: 'Decrypt',
+                labelResult: 'Result',
+                placeholderOutput: 'Result will appear here...',
+                copy: 'Copy Result', copied: 'Copied!',
+                note: 'Shifts English (A–Z/a–z) and Arabic letters. Numbers, spaces, and punctuation stay unchanged.'
+            },
+            ar: {
+                titlePlain: 'شيفرة', titleSpan: 'قيصر',
+                subtitle: 'تشفير كلاسيكي بإزاحة الحروف',
+                labelMessage: 'الرسالة',
+                placeholderInput: 'اكتب رسالتك...',
+                labelShift: 'الإزاحة: ',
+                encrypt: 'تشفير', decrypt: 'فك التشفير',
+                labelResult: 'النتيجة',
+                placeholderOutput: 'النتيجة بتظهر هنا...',
+                copy: 'نسخ النتيجة', copied: 'تم النسخ!',
+                note: 'يشفّر الحروف الإنجليزية والعربية. الأرقام والمسافات وعلامات الترقيم تبقى كما هي.'
+            }
+        };
+
+        // الأبجدية العربية (28 حرف) - نستخدمها للتحقق ولحساب الإزاحة بنفس طريقة A-Z
+        const ARABIC_ALPHABET = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+
+        function shiftChar(char, shift) {
+            const code = char.charCodeAt(0);
+            if (code >= 65 && code <= 90) {          // حروف إنجليزية كبيرة A-Z
+                return String.fromCharCode(((code - 65 + shift) % 26 + 26) % 26 + 65);
+            }
+            if (code >= 97 && code <= 122) {         // حروف إنجليزية صغيرة a-z
+                return String.fromCharCode(((code - 97 + shift) % 26 + 26) % 26 + 97);
+            }
+
+            // حرف عربي؟ نبحث عن موقعه بالأبجدية العربية ونطبّق نفس منطق الإزاحة والّلف
+            const arabicIndex = ARABIC_ALPHABET.indexOf(char);
+            if (arabicIndex !== -1) {
+                const len = ARABIC_ALPHABET.length;
+                const newIndex = ((arabicIndex + shift) % len + len) % len;
+                return ARABIC_ALPHABET[newIndex];
+            }
+
+            return char; // أي رمز ثاني (مسافة، رقم، علامة ترقيم) يرجع زي ما هو
+        }
+
+        function caesarShift(text, shift) {
+            return text.split('').map(char => shiftChar(char, shift)).join('');
+        }
+
+        function render() {
+            const rawShift = parseInt(shiftSlider.value);
+            // فك التشفير = نفس الإزاحة لكن بالاتجاه المعاكس (سالبة) - كل دالة shiftChar
+            // تتولى تصحيح الالتفاف (wrap-around) بنفسها حسب طول كل أبجدية (26 أو 28)
+            const effectiveShift = currentMode === 'decrypt' ? -rawShift : rawShift;
+
+            outputText.value = caesarShift(inputText.value, effectiveShift);
+            renderAlphabetMap(effectiveShift);
+        }
+
+        function renderAlphabetMap(shift) {
+            const alphabet = currentLang === 'ar' ? ARABIC_ALPHABET : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const len = alphabet.length;
+            const pairs = [];
+            for (let i = 0; i < len; i++) {
+                const original = alphabet[i];
+                const shiftedIndex = ((i + shift) % len + len) % len;
+                const shifted = alphabet[shiftedIndex];
+                pairs.push(`${original}→${shifted}`);
+            }
+            alphabetMap.textContent = pairs.join('  ');
+        }
+
+        inputText.addEventListener('input', render);
+
+        shiftSlider.addEventListener('input', () => {
+            shiftValue.textContent = shiftSlider.value;
+            render();
+        });
+
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                render();
+            });
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(outputText.value).then(() => {
+                const original = copyBtnText.textContent;
+                copyBtn.querySelector('i').className = 'fa-solid fa-check';
+                copyBtnText.textContent = t[currentLang].copied;
+                setTimeout(() => {
+                    copyBtn.querySelector('i').className = 'fa-regular fa-copy';
+                    copyBtnText.textContent = original;
+                }, 1500);
+            });
+        });
+
+        // ===== تبديل اللغة =====
+        function applyStaticText() {
+            const lang = t[currentLang];
+            document.getElementById('title').innerHTML = `${lang.titlePlain} <span>${lang.titleSpan}</span>`;
+            document.getElementById('subtitle').textContent = lang.subtitle;
+            document.getElementById('labelMessage').textContent = lang.labelMessage;
+            inputText.placeholder = lang.placeholderInput;
+            document.getElementById('labelShift').innerHTML = `${lang.labelShift}<span id="shiftValue">${shiftSlider.value}</span>`;
+            document.getElementById('encryptBtn').textContent = lang.encrypt;
+            document.getElementById('decryptBtn').textContent = lang.decrypt;
+            document.getElementById('labelResult').textContent = lang.labelResult;
+            outputText.placeholder = lang.placeholderOutput;
+            copyBtnText.textContent = lang.copy;
+            document.getElementById('noteText').textContent = lang.note;
+        }
+
+        langBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.setAttribute('lang', currentLang);
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            langBtn.textContent = currentLang === 'en' ? 'العربية' : 'English';
+            applyStaticText();
+            render();
+        });
+
+        renderAlphabetMap(parseInt(shiftSlider.value));
+    </script>
+
+</body>
+</html>
